@@ -1,0 +1,50 @@
+name: Test env passthrough (RENOVATE_ vars, RENOVATE_TOKEN env, additional-env-list)
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install fake docker CLI
+        run: |
+          mkdir -p /tmp/fake-docker/bin
+          cp "$GITHUB_WORKSPACE/tests/fixtures/fake-docker.sh" /tmp/fake-docker/bin/docker
+          chmod +x /tmp/fake-docker/bin/docker
+          rm -f /tmp/fake-docker/*.log
+          echo "/tmp/fake-docker/bin" >> "$GITHUB_PATH"
+      - id: action
+        uses: .
+        env:
+          RENOVATE_TOKEN: env-token-456
+          RENOVATE_DRY_RUN: full
+          LOG_LEVEL: debug
+          MY_EXTRA_VAR: hello
+          NOT_PASSED_VAR: secret
+        with:
+          additional-env-list: |
+            MY_EXTRA_VAR
+      - name: Assert env flags
+        run: |
+          cat /tmp/fake-docker/calls.log
+          MAIN=$(sed -n 2p /tmp/fake-docker/calls.log)
+          for needle in \
+            "--env RENOVATE_TOKEN=env-token-456" \
+            "--env RENOVATE_DRY_RUN " \
+            "--env LOG_LEVEL " \
+            "--env MY_EXTRA_VAR "; do
+            if ! printf '%s' "$MAIN" | grep -qF -- "$needle"; then
+              echo "FAIL: main call missing '$needle'"
+              exit 1
+            fi
+          done
+          if printf '%s' "$MAIN" | grep -qF "NOT_PASSED_VAR"; then
+            echo "FAIL: NOT_PASSED_VAR should not be passed"
+            exit 1
+          fi
+          N=$(printf '%s' "$MAIN" | grep -oF "RENOVATE_TOKEN" | wc -l | tr -d ' ')
+          if [ "$N" != "1" ]; then
+            echo "FAIL: RENOVATE_TOKEN should appear exactly once, got $N"
+            exit 1
+          fi
+          echo "PASS"

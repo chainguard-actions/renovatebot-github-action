@@ -1,0 +1,40 @@
+name: Test custom env-regex
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install fake docker CLI
+        run: |
+          mkdir -p /tmp/fake-docker/bin
+          cp "$GITHUB_WORKSPACE/tests/fixtures/fake-docker.sh" /tmp/fake-docker/bin/docker
+          chmod +x /tmp/fake-docker/bin/docker
+          rm -f /tmp/fake-docker/*.log
+          echo "/tmp/fake-docker/bin" >> "$GITHUB_PATH"
+      - id: action
+        uses: .
+        env:
+          CUSTOM_ABC: one
+          RENOVATE_DRY_RUN: full
+        with:
+          token: test-token-123
+          env-regex: '^CUSTOM_\w+$'
+      - name: Assert only custom-regex vars passed
+        run: |
+          cat /tmp/fake-docker/calls.log
+          MAIN=$(sed -n 2p /tmp/fake-docker/calls.log)
+          if ! printf '%s' "$MAIN" | grep -qF -- "--env CUSTOM_ABC "; then
+            echo "FAIL: CUSTOM_ABC not passed"
+            exit 1
+          fi
+          if printf '%s' "$MAIN" | grep -qF "RENOVATE_DRY_RUN"; then
+            echo "FAIL: RENOVATE_DRY_RUN should not match custom regex"
+            exit 1
+          fi
+          if ! printf '%s' "$MAIN" | grep -qF -- "--env RENOVATE_TOKEN=test-token-123"; then
+            echo "FAIL: token not passed"
+            exit 1
+          fi
+          echo "PASS"

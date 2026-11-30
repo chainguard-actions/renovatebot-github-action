@@ -1,0 +1,56 @@
+name: Test basic usage with token input
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install fake docker CLI
+        run: |
+          mkdir -p /tmp/fake-docker/bin
+          cp "$GITHUB_WORKSPACE/tests/fixtures/fake-docker.sh" /tmp/fake-docker/bin/docker
+          chmod +x /tmp/fake-docker/bin/docker
+          rm -f /tmp/fake-docker/*.log
+          echo "/tmp/fake-docker/bin" >> "$GITHUB_PATH"
+      - id: action
+        uses: .
+        with:
+          token: test-token-123
+      - name: Assert docker invocations
+        run: |
+          echo "--- docker calls ---"
+          cat /tmp/fake-docker/calls.log
+          COUNT=$(wc -l < /tmp/fake-docker/calls.log | tr -d ' ')
+          if [ "$COUNT" != "2" ]; then
+            echo "FAIL: expected 2 docker calls, got $COUNT"
+            exit 1
+          fi
+          FIRST=$(sed -n 1p /tmp/fake-docker/calls.log)
+          if [ "$FIRST" != "run --env FORCE_COLOR=3 --rm ghcr.io/renovatebot/renovate:45 --version" ]; then
+            echo "FAIL: unexpected version call: $FIRST"
+            exit 1
+          fi
+          MAIN=$(sed -n 2p /tmp/fake-docker/calls.log)
+          for needle in \
+            "--env RENOVATE_TOKEN=test-token-123" \
+            "--env FORCE_COLOR=3" \
+            "--env RENOVATE_USER_AGENT=Renovate/{{renovateVersion}} (https://github.com/renovatebot/github-action)" \
+            "--volume /tmp:/tmp" \
+            "--rm ghcr.io/renovatebot/renovate:45"; do
+            if ! printf '%s' "$MAIN" | grep -qF -- "$needle"; then
+              echo "FAIL: main call missing '$needle'"
+              exit 1
+            fi
+          done
+          case "$MAIN" in
+            *"ghcr.io/renovatebot/renovate:45") ;;
+            *) echo "FAIL: image should be the last argument"; exit 1 ;;
+          esac
+          for bad in "RENOVATE_CONFIG_FILE" "--network" "--user" "--group-add"; do
+            if printf '%s' "$MAIN" | grep -qF -- "$bad"; then
+              echo "FAIL: main call unexpectedly contains '$bad'"
+              exit 1
+            fi
+          done
+          echo "PASS"

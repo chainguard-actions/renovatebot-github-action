@@ -1,0 +1,39 @@
+name: Test renovate-image containing a tag overrides renovate-version
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install fake docker CLI
+        run: |
+          mkdir -p /tmp/fake-docker/bin
+          cp "$GITHUB_WORKSPACE/tests/fixtures/fake-docker.sh" /tmp/fake-docker/bin/docker
+          chmod +x /tmp/fake-docker/bin/docker
+          rm -f /tmp/fake-docker/*.log
+          echo "/tmp/fake-docker/bin" >> "$GITHUB_PATH"
+      - id: action
+        uses: .
+        with:
+          token: test-token-123
+          renovate-image: example.com/my/renovate:39.1.2-full
+          renovate-version: '99'
+      - name: Assert image used verbatim
+        run: |
+          cat /tmp/fake-docker/calls.log
+          FIRST=$(sed -n 1p /tmp/fake-docker/calls.log)
+          MAIN=$(sed -n 2p /tmp/fake-docker/calls.log)
+          if [ "$FIRST" != "run --env FORCE_COLOR=3 --rm example.com/my/renovate:39.1.2-full --version" ]; then
+            echo "FAIL: unexpected version call: $FIRST"
+            exit 1
+          fi
+          case "$MAIN" in
+            *"--rm example.com/my/renovate:39.1.2-full") ;;
+            *) echo "FAIL: main call does not end with the custom image"; exit 1 ;;
+          esac
+          if grep -qF ":99" /tmp/fake-docker/calls.log; then
+            echo "FAIL: renovate-version should be ignored when image has a tag"
+            exit 1
+          fi
+          echo "PASS"
