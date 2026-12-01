@@ -12,10 +12,11 @@ runs:
   steps:
     - name: ⚙️ Calculate `CACHE_KEY`
       shell: bash
+      env:
+        CACHE_KEY_HASH: ${{ hashFiles('.node-version', 'pnpm-lock.yaml') }}
       run: |
-        echo 'CACHE_KEY=node_modules-${{
-          hashFiles('.node-version', 'pnpm-lock.yaml')
-        }}' >> "$GITHUB_ENV"
+        safe=$(printf '%s' "$CACHE_KEY_HASH" | tr -d '\n\r')
+        echo "CACHE_KEY=node_modules-${safe}" >> "$GITHUB_ENV"
 
     - name: ♻️ Restore `node_modules`
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -27,10 +28,14 @@ runs:
 
     - name: Calculate `CACHE_HIT`
       shell: bash
+      env:
+        RESTORE_CACHE_HIT: ${{ steps.node-modules-restore.outputs.cache-hit }}
       run: |
-        echo 'CACHE_HIT=${{
-          (steps.node-modules-restore.outputs.cache-hit == 'true') && 'true' || ''
-        }}' >> "$GITHUB_ENV"
+        if [ "$RESTORE_CACHE_HIT" = 'true' ]; then
+          echo 'CACHE_HIT=true' >> "$GITHUB_ENV"
+        else
+          echo 'CACHE_HIT=' >> "$GITHUB_ENV"
+        fi
 
     - name: ⚙️ Setup pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
