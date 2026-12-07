@@ -42,6 +42,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v47.0.0 | [`v47.0.0`](https://github.com/chainguard-actions/renovatebot-github-action/tree/v47.0.0) | [`7b402fe`](https://github.com/renovatebot/github-action/commit/7b402fe76b7bc4273576663a09be2f0f85266e2f) | [`HARDENING.md`](https://github.com/chainguard-actions/renovatebot-github-action/blob/v47.0.0/HARDENING.md) |
 | v48.0.0 | [`v48.0.0`](https://github.com/chainguard-actions/renovatebot-github-action/tree/v48.0.0) | [`1376d90`](https://github.com/renovatebot/github-action/commit/1376d90bcd3a4d4e7393ae762eea56ac684aee38) | [`HARDENING.md`](https://github.com/chainguard-actions/renovatebot-github-action/blob/v48.0.0/HARDENING.md) |
 | v48.0.1 | [`v48.0.1`](https://github.com/chainguard-actions/renovatebot-github-action/tree/v48.0.1) | [`6ade2f4`](https://github.com/renovatebot/github-action/commit/6ade2f452bcca36cb9f578a9ca21cb1f16894fa5) | [`HARDENING.md`](https://github.com/chainguard-actions/renovatebot-github-action/blob/v48.0.1/HARDENING.md) |
+| v48.0.2 | [`v48.0.2`](https://github.com/chainguard-actions/renovatebot-github-action/tree/v48.0.2) | [`0f8f1d7`](https://github.com/renovatebot/github-action/commit/0f8f1d776438c9c3eac685549bef128e74fc332d) | [`HARDENING.md`](https://github.com/chainguard-actions/renovatebot-github-action/blob/v48.0.2/HARDENING.md) |
 
 ## Privacy
 
