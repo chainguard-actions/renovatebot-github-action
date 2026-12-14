@@ -1,6 +1,16 @@
 {
   "owner": "renovatebot",
   "repo": "github-action",
-  "version": "",
-  "url": "https://github.com/renovatebot/github-action"
+  "version": "v48.0.3",
+  "commit_sha": "cd01a7e29b5091242878d716318b19d554f7ee30",
+  "url": "https://github.com/renovatebot/github-action",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2",
+  "dist_artifact": {
+    "gcs_uri": "gs://patch-actions-node-artifacts/dist-artifacts/renovatebot/github-action/v48.0.3/sha256-92ceecb625657f69bdaf752ac6d2415a3de27f27a1ca82981bb5f6c38d1cbd32.tar.gz",
+    "sha256": "92ceecb625657f69bdaf752ac6d2415a3de27f27a1ca82981bb5f6c38d1cbd32",
+    "size_bytes": 522389
+  }
 }
